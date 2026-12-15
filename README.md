@@ -3,7 +3,7 @@
 중학·고등·수능 수준별로 영어 단어를 모으는 단어장 웹 서비스입니다.
 코디세이 두 번째 과제(React SPA 만들기) 결과물입니다.
 
-- 배포 URL: (배포 후 추가)
+- 배포 URL: https://english-wordbook-tau.vercel.app
 - GitHub: https://github.com/leejuran/english-wordbook
 
 ## 주요 기능
