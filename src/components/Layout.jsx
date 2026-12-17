@@ -32,6 +32,9 @@ export default function Layout() {
           <NavLink to="/words/new" className={linkClass}>
             단어 등록
           </NavLink>
+          <NavLink to="/quiz" className={linkClass}>
+            단어 퀴즈
+          </NavLink>
         </nav>
         <div className="auth-area">
           {user ? (

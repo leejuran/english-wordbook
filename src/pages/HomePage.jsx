@@ -16,6 +16,7 @@ export default function HomePage() {
         <div className="hero-actions">
           <Link to="/words" className="btn btn-primary">단어 보러 가기</Link>
           <Link to="/words/new" className="btn btn-secondary">새 단어 등록</Link>
+          <Link to="/quiz" className="btn btn-secondary">단어 퀴즈</Link>
         </div>
       </section>
 

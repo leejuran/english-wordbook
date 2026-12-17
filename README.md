@@ -14,6 +14,8 @@
 - 단어 삭제 (확인 후 삭제 → 목록으로 이동)
 - 로딩 / 에러 / 빈 상태를 공통 컴포넌트로 통일
 - 저장·수정·삭제 성공 시 알림(Toast)
+- 로그인/회원가입 (Supabase Auth): 단어 등록·수정·삭제는 로그인한 사용자만 가능
+- 단어 퀴즈(플래시카드): 수준별로 카드를 섞어 뒤집으며 외우고, 결과와 모르는 단어 다시 풀기
 
 ## 기술 스택
 
@@ -43,7 +45,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Supabase 테이블은 `supabase/schema.sql` 내용을 Supabase 대시보드의 SQL Editor에서 실행해 만듭니다.
+Supabase 테이블은 `supabase/schema.sql`, 로그인 사용자 쓰기 권한은 `supabase/auth-policies.sql`을 Supabase 대시보드의 SQL Editor에서 순서대로 실행해 만듭니다.
 
 ## 라우트
 
@@ -51,21 +53,24 @@ Supabase 테이블은 `supabase/schema.sql` 내용을 Supabase 대시보드의 S
 |---|---|
 | `/` | 홈 (수준별 단어 수) |
 | `/words` | 단어 목록 |
-| `/words/new` | 단어 등록 |
+| `/words/new` | 단어 등록 (로그인 필요) |
 | `/words/:id` | 단어 상세 |
-| `/words/:id/edit` | 단어 수정 |
+| `/words/:id/edit` | 단어 수정 (로그인 필요) |
+| `/quiz` | 단어 퀴즈 (플래시카드) |
+| `/login` | 로그인 / 회원가입 |
 | `*` | Not Found |
 
 ## 폴더 구조
 
 ```
 src/
-├─ pages/        라우트 단위 화면 (HomePage, WordListPage, WordDetailPage, WordNewPage, WordEditPage, NotFoundPage)
+├─ pages/        라우트 단위 화면 (HomePage, WordListPage, WordDetailPage, WordNewPage, WordEditPage, QuizPage, LoginPage, NotFoundPage)
 ├─ components/   재사용 UI 컴포넌트 (Button, Input, Textarea, Select, Card, LevelBadge, LevelFilter,
-│                Loading, ErrorState, EmptyState, Toast, WordCard, WordList, WordForm, Layout)
+│                Loading, ErrorState, EmptyState, Toast, WordCard, WordList, WordForm, Flashcard,
+│                ProtectedRoute, Layout)
 ├─ hooks/        커스텀 훅 (useWords, useWordDetail)
 ├─ lib/          Supabase 연결과 데이터 함수 (supabase.js, wordsApi.js, levels.js)
-└─ context/      전역 알림 상태 (ToastContext)
+└─ context/      전역 상태 (ToastContext: 알림, AuthContext: 로그인 사용자)
 ```
 
 ## 상태 → 화면 변화가 일어나는 곳
@@ -73,8 +78,11 @@ src/
 1. 수준 필터 클릭 / 검색어 입력 → 단어 목록이 바로 바뀜 (`WordListPage`)
 2. 폼에 입력 → 오른쪽 미리보기 카드가 바로 바뀜 (`WordForm`)
 3. 등록·수정·삭제 성공 → 화면 아래 알림 표시 (`ToastContext`)
+4. 퀴즈 카드 클릭 → 앞면(단어)과 뒷면(뜻)이 뒤집힘, 알아요/몰라요 → 다음 카드와 진행 막대 (`QuizPage`)
+5. 로그인/로그아웃 → 헤더와 상세 페이지 버튼이 바뀜 (`AuthContext`)
 
 ## 보너스 적용
 
-- 전역 상태: 알림(Toast)을 Context로 관리
+- 전역 상태: 알림(Toast)과 로그인 사용자를 Context로 관리
 - 성능 최적화: `useMemo`(목록 필터링), `React.memo`(WordCard), `useCallback`(데이터 불러오기 함수)
+- 인증: Supabase Auth 이메일 로그인 + `ProtectedRoute`로 등록·수정 페이지 보호, RLS로 쓰기 권한 제한

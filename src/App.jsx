@@ -7,6 +7,7 @@ import WordNewPage from './pages/WordNewPage';
 import WordEditPage from './pages/WordEditPage';
 import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './pages/LoginPage';
+import QuizPage from './pages/QuizPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 // 주소(라우트)와 페이지를 연결하는 곳
@@ -33,6 +34,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/quiz" element={<QuizPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
