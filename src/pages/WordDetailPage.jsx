@@ -9,6 +9,7 @@ import EmptyState from '../components/EmptyState';
 import { useWordDetail } from '../hooks/useWordDetail';
 import { deleteWord } from '../lib/wordsApi';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function WordDetailPage() {
   const { id } = useParams(); // 주소 /words/:id 의 id
@@ -17,6 +18,7 @@ export default function WordDetailPage() {
   const [deleteError, setDeleteError] = useState(null);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { user } = useAuth();
 
   async function handleDelete() {
     if (!window.confirm(`'${word.word}'을(를) 삭제할까요?`)) return;
@@ -63,12 +65,19 @@ export default function WordDetailPage() {
             ⚠️ 삭제에 실패했습니다. 다시 시도하세요. <small>({deleteError})</small>
           </div>
         )}
-        <div className="form-actions">
-          <Link to={`/words/${id}/edit`} className="btn btn-secondary">수정</Link>
-          <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-            {deleting ? '삭제 중...' : '삭제'}
-          </Button>
-        </div>
+        {/* 로그인한 사람에게만 수정·삭제 버튼을 보여 줌 */}
+        {user ? (
+          <div className="form-actions">
+            <Link to={`/words/${id}/edit`} className="btn btn-secondary">수정</Link>
+            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+              {deleting ? '삭제 중...' : '삭제'}
+            </Button>
+          </div>
+        ) : (
+          <p className="muted small">
+            수정·삭제하려면 <Link to="/login" state={{ from: `/words/${id}` }}>로그인</Link>하세요.
+          </p>
+        )}
       </Card>
     </div>
   );

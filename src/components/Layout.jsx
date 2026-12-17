@@ -1,9 +1,21 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 // 모든 페이지에 공통으로 들어가는 헤더와 네비게이션.
 // <Outlet /> 자리에 각 페이지가 들어갑니다.
 export default function Layout() {
+  const { user, signOut } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
   const linkClass = ({ isActive }) => (isActive ? 'nav-link active' : 'nav-link');
+
+  async function handleSignOut() {
+    await signOut();
+    showToast('로그아웃했습니다.');
+    navigate('/');
+  }
+
   return (
     <div className="app">
       <header className="header">
@@ -21,6 +33,22 @@ export default function Layout() {
             단어 등록
           </NavLink>
         </nav>
+        <div className="auth-area">
+          {user ? (
+            <>
+              <span className="user-email" title={user.email}>
+                {user.email}
+              </span>
+              <button type="button" className="link-button" onClick={handleSignOut}>
+                로그아웃
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" className={linkClass}>
+              로그인
+            </NavLink>
+          )}
+        </div>
       </header>
       <main className="main">
         <Outlet />
